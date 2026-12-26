@@ -25,10 +25,15 @@ test('local login, single use, session and logout', async () => {
     const token = new URLSearchParams(new URL(request.demoLink).hash.slice(1)).get('login');
     const verified = await post('verify', { token });
     assert.equal(verified.status, 200);
+    const details = await verified.json();
+    assert.match(details.reference, /^[0-9A-F]{16}$/);
+    assert.ok(details.expiresAt > Date.now());
     const cookie = verified.headers.get('set-cookie').split(';')[0];
     assert.equal((await post('verify', { token })).status, 400);
     const session = await (await fetch(origin + '/api/session', { headers: { cookie } })).json();
     assert.equal(session.email, 'test@example.com');
+    assert.equal(session.reference, details.reference);
+    assert.equal(session.expiresAt, details.expiresAt);
     assert.match((await post('logout', {})).headers.get('set-cookie'), /Max-Age=0/);
   } finally { await new Promise(resolve => server.close(resolve)); }
 });

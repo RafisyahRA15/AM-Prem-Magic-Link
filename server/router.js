@@ -82,9 +82,14 @@ export async function dispatch(req, res, { development = false } = {}) {
   if (req.method === 'POST' && req.headers.origin !== origin) return send(403, { error: 'Origin tidak diizinkan.' });
   const cookie = (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith('am_session='))?.slice(11);
   const session = readToken(cookie, secret, 'session');
+  const sessionInfo = value => ({
+    email: value?.email || null,
+    reference: value?.reference || null,
+    expiresAt: value?.exp || null
+  });
   const setSession = (value, age) => res.setHeader('Set-Cookie', `am_session=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${age}${origin.startsWith('https://') ? '; Secure' : ''}`);
   try {
-    if (path === '/api/session' && req.method === 'GET') return send(200, { email: session?.email || null, demo: local && !configured });
+    if (path === '/api/session' && req.method === 'GET') return send(200, { ...sessionInfo(session), demo: local && !configured });
     if (path === '/api/logout' && req.method === 'POST') { setSession('', 0); return send(200, { ok: true }); }
     if (path === '/api/request' && req.method === 'POST') {
       const input = await body(req);
@@ -108,9 +113,10 @@ export async function dispatch(req, res, { development = false } = {}) {
       const input = await body(req);
       const token = readToken(input.token, secret, 'login');
       if (!token?.nonce || !token.email || !(await consume(token.nonce, local))) return send(400, { error: 'Tautan sudah digunakan atau kedaluwarsa.' });
-      const value = makeToken({ purpose: 'session', email: token.email, exp: Date.now() + 604800000 }, secret);
+      const details = { purpose: 'session', email: token.email, reference: randomBytes(8).toString('hex').toUpperCase(), exp: Date.now() + 604800000 };
+      const value = makeToken(details, secret);
       setSession(value, 604800);
-      return send(200, { email: token.email });
+      return send(200, sessionInfo(details));
     }
     return send(404, { error: 'Tidak ditemukan.' });
   } catch { return send(503, { error: 'Layanan sementara tidak tersedia. Coba lagi nanti.' }); }

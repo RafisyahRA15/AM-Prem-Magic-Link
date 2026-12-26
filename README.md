@@ -2,6 +2,8 @@
 
 Portal independen buatan **Azkiw Prem** dengan tampilan biru responsif, tautan masuk melalui email, riwayat di perangkat, dan pengaturan tema. Portal ini tidak berafiliasi dengan Alight Motion. Tautan Alight Motion membuka situs resminya. Portal tidak mengaktifkan langganan atau memverifikasi pembelian Alight Motion.
 
+Antarmuka menyediakan layar pemuatan, navigasi bawah pada ponsel, pilihan warna aksen, pengaturan animasi dan getaran, serta halaman Tentang. Riwayat dapat dihapus per aktivitas atau sekaligus. Referensi yang dapat disalin dan masa berlaku menunjukkan sesi portal Azkiw Prem.
+
 ## Menjalankan secara lokal
 
 Gunakan Node.js 20.19+ atau 22.12+.
