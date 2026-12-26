@@ -1,0 +1,71 @@
+/* Shared blue theme. Works without a build step. */
+:root, [data-blue-theme="dark"] {
+  color-scheme: dark;
+  --am-background: #080f1e;
+  --am-surface: #122137;
+  --am-text: #edf4ff;
+  --am-muted: #a6b7cf;
+  --am-accent: #3b82f6;
+  --am-border: #304563;
+  --am-success: #10b981;
+  --am-radius: 1.25rem;
+  --am-shadow: 0 16px 42px rgba(0, 5, 20, .28);
+}
+[data-blue-theme="light"] {
+  color-scheme: light;
+  --am-background: #edf4ff;
+  --am-surface: #ffffff;
+  --am-text: #14243d;
+  --am-muted: #4d607b;
+  --am-accent: #2563eb;
+  --am-border: #c7d6ed;
+  --am-success: #087f5b;
+  --am-shadow: 0 14px 38px rgba(36, 75, 133, .09);
+}
+.am-blue {
+  background: radial-gradient(ellipse at 12% 0%, rgba(59, 130, 246, .16), transparent 42%), var(--am-background);
+  color: var(--am-text);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.am-blue-card {
+  background: var(--am-surface);
+  border: 1px solid var(--am-border);
+  border-radius: var(--am-radius);
+  box-shadow: var(--am-shadow);
+  padding: clamp(1rem, 3vw, 1.75rem);
+}
+.am-blue-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  border: 0;
+  border-radius: .8rem;
+  padding: .85rem 1.2rem;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.am-blue-button:focus-visible, .am-blue-input:focus-visible {
+  outline: 2px solid var(--am-accent);
+  outline-offset: 3px;
+}
+.am-blue-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .85rem 1rem;
+  border: 1px solid var(--am-border);
+  border-radius: .8rem;
+  background: var(--am-background);
+  color: var(--am-text);
+  font: inherit;
+}
+.am-blue-muted { color: var(--am-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .am-blue *, .am-blue *::before, .am-blue *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

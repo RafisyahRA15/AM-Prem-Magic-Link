@@ -1,0 +1,9 @@
+$am-blue: #3b82f6 !default;
+$am-radius: 1.25rem !default;
+@mixin blue-card {
+  background: var(--am-surface);
+  color: var(--am-text);
+  border: 1px solid var(--am-border);
+  border-radius: $am-radius;
+  box-shadow: var(--am-shadow);
+}

@@ -1,0 +1,18 @@
+type Palette {
+  background: String!
+  surface: String!
+  text: String!
+  muted: String!
+  accent: String!
+  border: String!
+  success: String!
+}
+type Theme {
+  name: String!
+  version: Int!
+  dark: Palette!
+  light: Palette!
+}
+type Query {
+  theme: Theme!
+}

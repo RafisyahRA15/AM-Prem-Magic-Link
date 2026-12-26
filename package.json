@@ -1,0 +1,14 @@
+{
+  "name": "am-prem-blue-theme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate-integrations.mjs",
+    "preview": "node scripts/preview-server.mjs",
+    "test": "node --test tests/theme.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

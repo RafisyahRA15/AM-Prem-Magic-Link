@@ -5,6 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme/theme.css">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <style>
   @property --accent { syntax: '<color>'; inherits: true; initial-value: #3b82f6; }
@@ -182,6 +183,14 @@
   .toast.error { color:#ff4b6b; border-color:rgba(255,75,107,.3); }
   .toast.success { color:var(--success); border-color:rgba(16,185,129,.3); }
   /* Blue theme */
+  :root:not([data-theme="light"]) {
+    --bg:var(--am-background, #080f1e);
+    --text-main:var(--am-text, #edf4ff);
+    --text-muted:var(--am-muted, #a6b7cf);
+    --accent:var(--am-accent, #3b82f6);
+  }
+  [data-theme="dark"] { color-scheme:dark; }
+  [data-theme="light"] { color-scheme:light; }
   body {
     background-image:radial-gradient(ellipse at 12% 0%, rgba(37,99,235,.19), transparent 42%),
       radial-gradient(ellipse at 95% 85%, rgba(14,116,220,.12), transparent 38%);

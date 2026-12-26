@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@theme inline {
+  --color-am-background: var(--am-background);
+  --color-am-surface: var(--am-surface);
+  --color-am-text: var(--am-text);
+  --color-am-accent: var(--am-accent);
+  --color-am-border: var(--am-border);
+}
