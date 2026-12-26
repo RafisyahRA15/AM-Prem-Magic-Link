@@ -1,0 +1,1084 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AM Pro - Alight Motion Activator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web"></script>
+<style>
+  @property --accent { syntax: '<color>'; inherits: true; initial-value: #3b82f6; }
+  @property --accent-glow { syntax: '<color>'; inherits: true; initial-value: rgba(59, 130, 246, 0.4); }
+  @property --bg { syntax: '<color>'; inherits: true; initial-value: #080f1e; }
+  @property --text-main { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+  @property --text-muted { syntax: '<color>'; inherits: true; initial-value: rgba(255,255,255,0.6); }
+  @property --glass-bg { syntax: '<color>'; inherits: true; initial-value: rgba(20,25,35,0.4); }
+  @property --glass-border { syntax: '<color>'; inherits: true; initial-value: rgba(255,255,255,0.15); }
+  :root { --bg:#080f1e; --text-main:#edf4ff; --text-muted:#a6b7cf; --accent:#3b82f6; --accent-glow:rgba(59,130,246,.4); --glass-bg:rgba(18,33,55,.82); --glass-border:rgba(148,184,234,.19); --glass-border-bottom:rgba(148,184,234,.12); --glass-shadow:0 16px 42px rgba(0,5,20,.28); --glass-inner:inset 0 1px 0 rgba(207,226,255,.09); --font:'Plus Jakarta Sans',sans-serif; --transition-smooth:.3s cubic-bezier(.16,1,.3,1); --transition-spring:.4s cubic-bezier(.34,1.4,.64,1); --success:#10b981; --success-glow:rgba(16,185,129,.4); }
+  [data-theme="light"] { --bg:#eef1f6; --text-main:#1a1d24; --text-muted:rgba(26,29,36,.6); --glass-bg:rgba(255,255,255,.4); --glass-border:rgba(255,255,255,.6); --glass-border-bottom:rgba(255,255,255,.2); --glass-shadow:0 10px 40px rgba(0,0,0,.05); --glass-inner:inset 0 1px 2px rgba(255,255,255,1), inset 0 -1px 2px rgba(0,0,0,.05); }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .app,.card,.bottom-nav,.nav-indicator,.segment-indicator,.header-icon,.modal-content,.step-num { transform:translateZ(0); backface-visibility:hidden; perspective:1000px; }
+  body,.card,.input-group,.btn,.bottom-nav,.nav-indicator,.nav-item,.segmented,.segmented button,.section-icon,.color-dot,.toggle-row,.switch .slider,h1,h3,p,span,i,.app,.header-icon,.modal-content { transition:background-color var(--transition-smooth), border-color var(--transition-smooth), color var(--transition-smooth), box-shadow var(--transition-smooth); }
+  .blob { transition:background-color 1.2s cubic-bezier(.16,1,.3,1), opacity .6s ease; will-change:background-color; }
+  body { font-family:var(--font); background-color:var(--bg); color:var(--text-main); display:flex; justify-content:center; min-height:100vh; overflow:hidden; }
+
+  /* SPLASH */
+  #splash-screen { position:fixed; inset:0; background-color:var(--bg); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .8s cubic-bezier(.16,1,.3,1), visibility .8s; }
+  #splash-screen.hidden { opacity:0; visibility:hidden; }
+  .splash-icon { width:100px; height:100px; background-color:var(--accent); border-radius:32px; display:flex; align-items:center; justify-content:center; font-size:50px; color:#fff; box-shadow:0 20px 50px var(--accent-glow), inset 0 3px 3px rgba(255,255,255,.5), inset 0 -3px 8px rgba(0,0,0,.2); position:relative; overflow:hidden; animation:splashPop .8s cubic-bezier(.34,1.56,.64,1) forwards; transform:scale(0); }
+  .splash-icon::after { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:linear-gradient(to bottom right, rgba(255,255,255,.4) 0%, transparent 40%); transform:rotate(30deg); }
+  .splash-title { margin-top:24px; font-size:32px; font-weight:800; color:var(--accent); letter-spacing:-.5px; animation:splashFadeIn .8s ease .3s forwards; opacity:0; transform:translateY(10px); }
+  .splash-subtitle { margin-top:8px; font-size:14px; color:var(--text-muted); font-weight:500; animation:splashFadeIn .8s ease .5s forwards; opacity:0; transform:translateY(10px); margin-bottom:40px; }
+  .splash-loading-wrapper { width:200px; display:flex; flex-direction:column; align-items:center; animation:splashFadeIn .8s ease .7s forwards; opacity:0; transform:translateY(10px); }
+  .splash-percent { font-size:18px; font-weight:800; color:var(--accent); margin-bottom:12px; letter-spacing:1px; }
+  .splash-progress-bg { width:100%; height:6px; background:rgba(255,255,255,.1); border-radius:10px; overflow:hidden; }
+  [data-theme="light"] .splash-progress-bg { background:rgba(0,0,0,.1); }
+  .splash-progress-bar { height:100%; width:0%; background:var(--accent); border-radius:10px; box-shadow:0 0 10px var(--accent-glow); transition:width .1s linear; }
+  @keyframes splashPop { to { transform:scale(1); } }
+  @keyframes splashFadeIn { to { opacity:1; transform:translateY(0); } }
+
+  .bg-blobs { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .blob { position:absolute; border-radius:50%; filter:blur(80px); opacity:.6; animation:float 10s infinite alternate ease-in-out; }
+  .blob-1 { width:300px; height:300px; background-color:var(--accent); top:-10%; left:-10%; }
+  .blob-2 { width:400px; height:400px; background-color:var(--accent); bottom:10%; right:-20%; animation-delay:-5s; opacity:.3; }
+  .blob-3 { width:250px; height:250px; background-color:var(--accent); top:40%; left:30%; animation-duration:15s; opacity:.4; }
+  @keyframes float { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(30px,-50px) scale(1.2);} }
+
+  .app { width:100%; max-width:480px; height:100vh; height:100dvh; position:relative; z-index:1; display:flex; flex-direction:column; }
+  .content { flex:1; overflow-y:auto; padding:32px 20px 120px 20px; scrollbar-width:none; mask-image:linear-gradient(to bottom, black 90%, transparent 100%); -webkit-mask-image:linear-gradient(to bottom, black 90%, transparent 100%); transform:translateZ(0); }
+  .content::-webkit-scrollbar { display:none; }
+  .tab-pane { display:none; }
+  .tab-pane.active { display:block; animation:fadeIn .4s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:translateY(0);} }
+  .header-icon { width:80px; height:80px; background-color:var(--accent); border-radius:28px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:40px; color:#fff; box-shadow:0 15px 35px var(--accent-glow), inset 0 2px 2px rgba(255,255,255,.5), inset 0 -2px 5px rgba(0,0,0,.2); position:relative; overflow:hidden; }
+  .header-icon::after { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:linear-gradient(to bottom right, rgba(255,255,255,.4) 0%, transparent 40%); transform:rotate(30deg); }
+  h1 { font-size:30px; font-weight:800; text-align:center; margin-bottom:12px; letter-spacing:-.5px; text-shadow:0 2px 10px rgba(0,0,0,.2); }
+  .title-gradient { color:var(--accent); }
+  .subtitle { text-align:center; color:var(--text-muted); font-size:14px; line-height:1.6; margin-bottom:24px; padding:0 10px; }
+  .badges { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:32px; }
+  .badge { background-color:var(--glass-bg); border:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border-bottom); padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; display:flex; align-items:center; gap:6px; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:var(--glass-inner), 0 4px 15px rgba(0,0,0,.1); }
+  .badge i { color:var(--accent); font-size:16px; }
+  .card { background-color:var(--glass-bg); border:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border-bottom); border-radius:28px; padding:24px; margin-bottom:20px; backdrop-filter:blur(20px) saturate(150%); -webkit-backdrop-filter:blur(20px) saturate(150%); box-shadow:var(--glass-shadow), var(--glass-inner); position:relative; overflow:hidden; }
+
+  .step-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .step-num { width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px var(--accent-glow); flex-shrink:0; }
+  .step-header h3 { font-size:16px; font-weight:700; }
+  .step-hint { font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.5; }
+
+  .input-group { display:flex; align-items:center; background-color:rgba(0,0,0,.2); border:1px solid rgba(0,0,0,.1); border-bottom:1px solid var(--glass-border); border-radius:18px; padding:0 16px; margin-bottom:12px; box-shadow:inset 0 4px 10px rgba(0,0,0,.1); position:relative; }
+  [data-theme="light"] .input-group { background-color:rgba(255,255,255,.3); box-shadow:inset 0 2px 6px rgba(0,0,0,.05); }
+  .input-group i { font-size:20px; color:var(--accent); margin-right:12px; flex-shrink:0; }
+  .input-group input { width:100%; background:transparent; border:none; padding:16px 0; color:var(--text-main); font-size:15px; outline:none; font-family:var(--font); font-weight:500; }
+  .input-group input::placeholder { color:var(--text-muted); }
+
+  .btn { width:100%; padding:18px; border-radius:18px; border:none; font-size:16px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .3s cubic-bezier(.16,1,.3,1), box-shadow var(--transition-smooth), background-color var(--transition-smooth); font-family:var(--font); position:relative; overflow:hidden; }
+  .btn-primary { background-color:var(--accent); background-image:linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 100%); color:#fff; box-shadow:0 10px 25px var(--accent-glow), inset 0 2px 2px rgba(255,255,255,.5), inset 0 -2px 5px rgba(0,0,0,.2); text-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .btn-primary:active { transform:scale(.96); }
+  .btn-primary.loading { opacity:.7; pointer-events:none; }
+  .btn-secondary { background-color:rgba(255,255,255,.1); color:var(--text-main); border:1px solid var(--glass-border); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .support-text { text-align:center; font-size:12px; color:var(--text-muted); margin-top:16px; line-height:1.6; }
+
+  .result-card { display:none; }
+  .result-card.active { display:block; animation:slideUp .4s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(15px);} to{opacity:1;transform:translateY(0);} }
+  .result-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+  .result-icon { width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; color:#fff; background:var(--success); box-shadow:0 6px 15px var(--success-glow); flex-shrink:0; }
+  .result-icon.error { background:#ff4b6b; box-shadow:0 6px 15px rgba(255,75,107,.4); }
+  .result-title { font-size:17px; font-weight:800; }
+  .result-subtitle { font-size:12px; color:var(--text-muted); margin-top:2px; }
+
+  .info-row { display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid var(--glass-border); font-size:14px; gap:12px; }
+  .info-row:last-child { border-bottom:none; }
+  .info-row .label { color:var(--text-muted); font-weight:500; flex-shrink:0; }
+  .info-row .value { font-weight:700; text-align:right; word-break:break-all; display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+  .copy-btn { background:rgba(255,255,255,.1); border:1px solid var(--glass-border); width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-muted); font-size:14px; transition:.2s; flex-shrink:0; }
+  .copy-btn:active { transform:scale(.9); color:var(--accent); }
+  .copy-btn:hover { color:var(--accent); }
+  .status-badge { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px; font-size:12px; font-weight:700; background:rgba(16,185,129,.15); color:var(--success); border:1px solid rgba(16,185,129,.3); }
+  .status-badge i { font-size:14px; }
+
+  .action-row { display:flex; gap:12px; margin-top:16px; }
+  .action-row .btn { padding:14px 10px; font-size:14px; }
+
+  /* NAV */
+  .bottom-nav-wrapper { position:absolute; bottom:calc(20px + env(safe-area-inset-bottom)); left:20px; right:20px; display:flex; justify-content:center; z-index:10; }
+  .bottom-nav { width:100%; height:74px; background-color:rgba(15,18,26,.65); backdrop-filter:blur(30px) saturate(200%); -webkit-backdrop-filter:blur(30px) saturate(200%); border:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border-bottom); border-radius:37px; display:flex; padding:6px; box-shadow:0 15px 35px rgba(0,0,0,.4), inset 0 1px 1px rgba(255,255,255,.3); position:relative; }
+  [data-theme="light"] .bottom-nav { background-color:rgba(255,255,255,.7); }
+  .nav-indicator { position:absolute; top:6px; bottom:6px; left:0; background:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 100%); border:1px solid rgba(255,255,255,.15); border-radius:31px; box-shadow:0 4px 15px rgba(0,0,0,.15), inset 0 1px 2px rgba(255,255,255,.2); transition:transform var(--transition-spring), background-color var(--transition-smooth), border-color var(--transition-smooth); z-index:1; pointer-events:none; }
+  [data-theme="light"] .nav-indicator { background:linear-gradient(180deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.4) 100%); box-shadow:0 4px 15px rgba(0,0,0,.05), inset 0 1px 2px rgba(255,255,255,1); border-color:rgba(255,255,255,.8); }
+  .nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-muted); text-decoration:none; font-size:11px; font-weight:700; cursor:pointer; height:100%; position:relative; z-index:2; }
+  .nav-item .icon-wrapper { display:flex; align-items:center; justify-content:center; width:24px; height:24px; transition:transform var(--transition-spring); }
+  .nav-item i { font-size:24px; }
+  .nav-item span { opacity:.7; }
+  .nav-item.active { color:var(--accent); }
+  .nav-item.active .icon-wrapper { transform:translateY(-3px) scale(1.1); }
+  .nav-item.active i { filter:drop-shadow(0 4px 8px var(--accent-glow)); }
+  .nav-item.active span { opacity:1; }
+
+  /* HISTORY */
+  .history-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding:0 4px; }
+  .history-count { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; }
+  .history-count i { color:var(--accent); font-size:18px; }
+  .btn-clear-all { display:flex; align-items:center; gap:6px; background:rgba(255,75,107,.15); color:var(--accent); border:none; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; transition:.2s; }
+  .history-card { background-color:var(--glass-bg); border:1px solid var(--glass-border); border-radius:24px; padding:16px; margin-bottom:16px; backdrop-filter:blur(20px) saturate(150%); -webkit-backdrop-filter:blur(20px) saturate(150%); box-shadow:var(--glass-shadow), var(--glass-inner); transition:opacity .3s ease, transform .3s cubic-bezier(.16,1,.3,1); display:flex; gap:14px; align-items:center; }
+  .history-card.removing { opacity:0; transform:scale(.95) translateY(10px); pointer-events:none; }
+  .hc-icon { width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02)); border:1px solid var(--glass-border); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; box-shadow:var(--glass-inner); }
+  .hc-info { flex:1; overflow:hidden; }
+  .hc-title { font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:4px; }
+  .hc-meta { font-size:11px; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+  .hc-order { font-size:10px; color:var(--accent); font-weight:600; margin-top:2px; font-family:monospace; overflow:hidden; text-overflow:ellipsis; }
+  .hc-btn-icon { width:36px; height:36px; border-radius:50%; background:transparent; border:none; color:var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; transition:.2s; flex-shrink:0; }
+  .hc-btn-icon:hover { color:var(--accent); }
+
+  /* SETTINGS */
+  .empty-state { text-align:center; padding:50px 20px; }
+  .empty-icon { width:72px; height:72px; background-color:var(--glass-bg); border:1px solid var(--glass-border); border-radius:24px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:32px; color:var(--text-muted); box-shadow:var(--glass-inner); }
+  .empty-state h3 { font-size:18px; margin-bottom:8px; }
+  .empty-state p { font-size:14px; color:var(--text-muted); line-height:1.6; }
+  .section-title { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .section-icon { width:42px; height:42px; border-radius:14px; background:linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02)); border:1px solid var(--glass-border); color:var(--accent); display:flex; align-items:center; justify-content:center; font-size:20px; box-shadow:var(--glass-inner); }
+  .section-title h3 { font-size:16px; font-weight:700; }
+  .section-title p { font-size:12px; color:var(--text-muted); }
+  .segmented { display:flex; background-color:rgba(0,0,0,.2); border-radius:16px; padding:4px; border:1px solid var(--glass-border); position:relative; width:100%; }
+  [data-theme="light"] .segmented { background-color:rgba(0,0,0,.05); }
+  .segment-indicator { position:absolute; top:4px; bottom:4px; left:0; background-color:var(--glass-bg); border:1px solid rgba(255,255,255,.1); border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.1), var(--glass-inner); transition:transform var(--transition-spring), width var(--transition-spring); z-index:1; pointer-events:none; }
+  [data-theme="light"] .segment-indicator { background-color:rgba(255,255,255,.8); }
+  .segmented button { flex:1; padding:10px 4px; border:none; background:transparent !important; color:var(--text-muted); border-radius:12px; font-size:13px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; font-family:var(--font); position:relative; z-index:2; }
+  .segmented button.active { color:var(--text-main); }
+  .color-picker { display:flex; justify-content:space-between; padding:10px 0; }
+  .color-dot { width:44px; height:44px; border-radius:50%; cursor:pointer; position:relative; border:2px solid transparent; transition:transform var(--transition-spring), border-color .4s, box-shadow .4s; box-shadow:inset 0 2px 4px rgba(255,255,255,.5), inset 0 -2px 4px rgba(0,0,0,.2), 0 4px 10px rgba(0,0,0,.2); }
+  .color-dot.active { transform:scale(1.15); border-color:var(--text-main); box-shadow:0 0 20px currentColor, inset 0 2px 4px rgba(255,255,255,.5); }
+  .color-dot i { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:20px; opacity:0; transition:.2s; text-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .color-dot.active i { opacity:1; }
+  .toggle-row { display:flex; justify-content:space-between; align-items:center; padding:16px 0; border-bottom:1px solid var(--glass-border); }
+  .toggle-row:last-child { border-bottom:none; padding-bottom:0; }
+  .toggle-info h4 { font-size:15px; font-weight:600; margin-bottom:4px; }
+  .toggle-info p { font-size:13px; color:var(--text-muted); line-height:1.4; padding-right:20px; }
+  .switch { position:relative; display:inline-block; width:52px; height:30px; flex-shrink:0; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; inset:0; background-color:rgba(0,0,0,.3); transition:background-color .3s; border-radius:34px; box-shadow:inset 0 2px 4px rgba(0,0,0,.2); border:1px solid var(--glass-border); }
+  .slider:before { position:absolute; content:""; height:22px; width:22px; left:4px; bottom:3px; background-color:#fff; transition:transform .3s cubic-bezier(.16,1,.3,1); border-radius:50%; box-shadow:0 2px 5px rgba(0,0,0,.3); }
+  input:checked + .slider { background-color:var(--accent); border-color:transparent; }
+  input:checked + .slider:before { transform:translateX(22px); }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); z-index:9999; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s ease; }
+  .modal-overlay.active { opacity:1; pointer-events:auto; }
+  .modal-content { background:var(--glass-bg); border:1px solid var(--glass-border); border-bottom:1px solid var(--glass-border-bottom); border-radius:28px; padding:32px 24px; width:85%; max-width:320px; text-align:center; box-shadow:var(--glass-shadow), var(--glass-inner); transform:scale(.9); transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
+  .modal-overlay.active .modal-content { transform:scale(1); }
+  .modal-icon { width:64px; height:64px; background:var(--accent); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 20px; box-shadow:0 10px 20px var(--accent-glow); }
+  .modal-icon i.ph-spinner-gap { animation:spin 1s linear infinite; }
+  @keyframes spin { 100% { transform:rotate(360deg); } }
+  .modal-title { font-size:18px; font-weight:700; margin-bottom:8px; }
+  .modal-subtitle { font-size:13px; color:var(--text-muted); margin-bottom:20px; line-height:1.5; }
+  .modal-progress-container { width:100%; height:8px; background:rgba(255,255,255,.1); border-radius:4px; overflow:hidden; margin-bottom:16px; }
+  [data-theme="light"] .modal-progress-container { background:rgba(0,0,0,.05); }
+  .modal-progress-bar { height:100%; width:0%; background:var(--accent); border-radius:4px; transition:width .2s ease; }
+  .modal-status { font-size:12px; font-weight:600; color:var(--accent); }
+
+  .toast { position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--glass-bg); border:1px solid var(--glass-border); backdrop-filter:blur(20px); padding:12px 20px; border-radius:14px; font-size:13px; font-weight:600; color:var(--text-main); opacity:0; pointer-events:none; transition:.3s ease; z-index:10000; box-shadow:var(--glass-shadow); max-width:90%; text-align:center; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.error { color:#ff4b6b; border-color:rgba(255,75,107,.3); }
+  .toast.success { color:var(--success); border-color:rgba(16,185,129,.3); }
+  /* Blue theme */
+  body {
+    background-image:radial-gradient(ellipse at 12% 0%, rgba(37,99,235,.19), transparent 42%),
+      radial-gradient(ellipse at 95% 85%, rgba(14,116,220,.12), transparent 38%);
+    background-attachment:fixed;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background-image:linear-gradient(rgba(147,184,235,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(147,184,235,.035) 1px, transparent 1px);
+    background-size:44px 44px;
+  }
+  [data-theme="light"] {
+    --bg:#edf4ff; --text-main:#14243d; --text-muted:#4d607b;
+    --glass-bg:rgba(255,255,255,.86); --glass-border:rgba(75,113,166,.19);
+    --glass-border-bottom:rgba(75,113,166,.14);
+    --glass-shadow:0 14px 38px rgba(36,75,133,.09);
+    --glass-inner:inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  [data-theme="light"] body {
+    background-image:radial-gradient(ellipse at 12% 0%, rgba(59,130,246,.16), transparent 42%),
+      radial-gradient(ellipse at 95% 85%, rgba(37,99,235,.1), transparent 38%);
+  }
+  .blob { opacity:.13; filter:blur(95px); }
+  .blob-1 { background-color:#2563eb; }
+  .blob-2 { background-color:#0ea5e9; opacity:.12; }
+  .blob-3 { opacity:.07; }
+  .content { mask-image:none; -webkit-mask-image:none; scrollbar-width:thin; scrollbar-color:var(--glass-border) transparent; }
+  .header-icon, .splash-icon, .modal-icon {
+    background-image:linear-gradient(145deg, color-mix(in srgb, var(--accent), white 18%), color-mix(in srgb, var(--accent), #102b66 30%));
+    box-shadow:0 12px 28px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .header-icon { border-radius:22px; }
+  .header-icon::after, .splash-icon::after { opacity:.45; }
+  h1 { letter-spacing:-1.5px; text-shadow:none; }
+  .title-gradient { color:var(--text-main); }
+  .subtitle { line-height:1.7; }
+  .badge { border:1px solid var(--glass-border); border-radius:12px; box-shadow:var(--glass-inner); }
+  .card, .history-card, .modal-content {
+    border:1px solid var(--glass-border); border-radius:22px;
+    box-shadow:var(--glass-shadow), var(--glass-inner);
+  }
+  .card { padding:24px; }
+  .input-group {
+    border:1px solid var(--glass-border); border-radius:13px;
+    background:rgba(3,12,28,.25); box-shadow:none;
+  }
+  [data-theme="light"] .input-group { background:rgba(235,243,255,.65); }
+  .input-group:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-glow); }
+  .btn { border-radius:13px; }
+  .btn-primary {
+    background-color:var(--accent);
+    background-image:linear-gradient(120deg, color-mix(in srgb, var(--accent), #0b347e 24%), color-mix(in srgb, var(--accent), #143774 12%));
+    box-shadow:0 8px 20px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .bottom-nav { border-radius:20px; background-color:rgba(14,27,46,.94); }
+  .nav-indicator { border-radius:15px; background:rgba(59,130,246,.13); border-color:rgba(100,155,246,.22); }
+  [data-theme="light"] .nav-indicator { background:rgba(59,130,246,.1); border-color:rgba(59,130,246,.18); }
+  .step-num { border-radius:11px; box-shadow:none; background:color-mix(in srgb, var(--accent), #123467 20%); }
+  .section-icon, .hc-icon { border-radius:13px; background:color-mix(in srgb, var(--accent) 12%, transparent); box-shadow:none; }
+  .segmented, .segment-indicator { border-radius:12px; }
+  .btn-clear-all { background:rgba(255,75,107,.13); color:#f16b83; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .input-group input:focus-visible { outline:none; }
+  @media (min-width:760px) {
+    .app { max-width:1080px; }
+    .content { padding:clamp(48px,9vh,108px) 44px 124px; }
+    #activate.active {
+      display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);
+      column-gap:clamp(32px,6vw,88px); align-items:start;
+      min-height:calc(100dvh - 230px); align-content:center;
+    }
+    #activate > .header-icon { grid-column:1; grid-row:1; margin:0 0 24px; }
+    #activate > h1 { grid-column:1; grid-row:2; text-align:left; font-size:clamp(44px,6vw,72px); line-height:1.05; margin-bottom:16px; }
+    #activate > .subtitle { grid-column:1; grid-row:3; text-align:left; padding:0; font-size:16px; }
+    #activate > .badges { grid-column:1; grid-row:4; justify-content:flex-start; margin-bottom:20px; }
+    #step1Card { grid-column:2; grid-row:1 / 5; }
+    #step2Card { grid-column:2; grid-row:5; }
+    #resultCard { grid-column:2; grid-row:6; }
+    #activate > .support-text { grid-column:1; grid-row:5 / 7; text-align:left; margin-top:0 !important; }
+    #history, #settings { max-width:620px; margin:0 auto; }
+    .bottom-nav-wrapper { left:50%; right:auto; transform:translateX(-50%); width:440px; }
+  }
+  @media (max-width:400px) {
+    .content { padding-left:14px; padding-right:14px; }
+    .card { padding:18px; }
+    .color-dot { width:36px; height:36px; }
+    .bottom-nav-wrapper { left:14px; right:14px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash-screen">
+  <div class="splash-icon"><i class="ph-fill ph-crown-simple"></i></div>
+  <div class="splash-title">AM Pro</div>
+  <div class="splash-subtitle">Alight Motion Activator</div>
+  <div class="splash-loading-wrapper">
+    <div class="splash-percent" id="splash-percent">1%</div>
+    <div class="splash-progress-bg"><div class="splash-progress-bar" id="splash-progress-bar"></div></div>
+  </div>
+</div>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="app">
+  <div class="content">
+
+    <!-- AKTIVASI -->
+    <section id="activate" class="tab-pane active">
+      <div class="header-icon"><i class="ph-fill ph-crown-simple"></i></div>
+      <h1 class="title-gradient">AM Pro</h1>
+      <p class="subtitle">Aktifkan <strong>Alight Motion Pro</strong> gratis dengan email — 100% aman &amp; instan.</p>
+
+      <div class="badges">
+        <div class="badge"><i class="ph ph-envelope-simple"></i> Email Login</div>
+        <div class="badge"><i class="ph ph-crown"></i> Pro License</div>
+        <div class="badge"><i class="ph ph-shield-check"></i> Aman</div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="card" id="step1Card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <h3>Masukkan Email</h3>
+        </div>
+        <p class="step-hint">Kami akan mengirim magic link untuk verifikasi email kamu.</p>
+        <div class="input-group">
+          <i class="ph ph-envelope"></i>
+          <input type="email" id="emailInput" placeholder="email@gmail.com" autocomplete="email">
+        </div>
+        <button class="btn btn-primary" id="btnSendLink">
+          <i class="ph-fill ph-paper-plane-tilt"></i> Kirim Magic Link
+        </button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card" id="step2Card" style="display:none">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <h3>Verifikasi &amp; Aktivasi</h3>
+        </div>
+        <p class="step-hint">Buka inbox email, <strong>salin (copy) tautan</strong> dari Alight Motion (jangan diklik langsung), lalu tempel di bawah.</p>
+        <div class="input-group">
+          <i class="ph ph-link"></i>
+          <input type="text" id="magicLinkInput" placeholder="Tempel magic link dari email...">
+        </div>
+        <button class="btn btn-primary" id="btnActivate">
+          <i class="ph-fill ph-lightning"></i> Verifikasi &amp; Aktifkan Pro
+        </button>
+      </div>
+
+      <!-- RESULT -->
+      <div class="card result-card" id="resultCard">
+        <div class="result-header">
+          <div class="result-icon" id="resultIcon"><i class="ph ph-check"></i></div>
+          <div>
+            <div class="result-title" id="resultTitle">Berhasil!</div>
+            <div class="result-subtitle" id="resultSubtitle">Akun Pro kamu sudah aktif.</div>
+          </div>
+        </div>
+        <div id="resultDetails"></div>
+        <div class="action-row" id="resultActions"></div>
+      </div>
+
+      <p class="support-text" style="margin-top:20px; margin-bottom:30px;">AM Pro v1.0 · Liquid Glass UI · Gunakan secara bijak</p>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section id="history" class="tab-pane">
+      <div class="header-icon" style="border-radius:50%;"><i class="ph ph-clock-counter-clockwise"></i></div>
+      <h1>Riwayat</h1>
+      <p class="subtitle">Semua aktivasi Pro yang pernah kamu lakukan — tersimpan di perangkat ini.</p>
+
+      <div class="history-header" id="historyHeader" style="display:none">
+        <div class="history-count">
+          <i class="ph-fill ph-check-circle"></i> <span id="historyCount">0</span> aktivasi
+        </div>
+        <button class="btn-clear-all" id="btnClearAll">
+          <i class="ph ph-trash"></i> Bersihkan
+        </button>
+      </div>
+      <div id="historyContainer"></div>
+      <p class="support-text" style="margin-top:20px; margin-bottom:30px;">AM Pro v1.0 · Liquid Glass UI</p>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section id="settings" class="tab-pane">
+      <div class="header-icon" style="border-radius:24px;"><i class="ph ph-faders"></i></div>
+      <h1>Pengaturan</h1>
+      <p class="subtitle">Sesuaikan tampilan AM Pro sesuai seleramu.</p>
+
+      <div class="card">
+        <div class="section-title">
+          <div class="section-icon"><i class="ph ph-palette"></i></div>
+          <div><h3>Tampilan</h3><p>Mode terang, gelap, atau ikuti sistem</p></div>
+        </div>
+        <div class="segmented" id="themeToggle">
+          <div class="segment-indicator" id="themeIndicator"></div>
+          <button data-theme="light"><i class="ph ph-sun"></i> Terang</button>
+          <button data-theme="dark" class="active"><i class="ph ph-moon"></i> Gelap</button>
+          <button data-theme="system"><i class="ph ph-desktop"></i> Sistem</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div class="section-icon"><i class="ph ph-drop"></i></div>
+          <div><h3>Warna Aksen</h3><p>Sentuhan warna untuk seluruh antarmuka</p></div>
+        </div>
+        <div class="color-picker" id="colorPicker">
+          <div class="color-dot" data-color="#a855f7" style="background:#a855f7;color:#a855f7"><i class="ph ph-check"></i></div>
+          <div class="color-dot" data-color="#6366f1" style="background:#6366f1;color:#6366f1"><i class="ph ph-check"></i></div>
+          <div class="color-dot active" data-color="#3b82f6" style="background:#3b82f6;color:#3b82f6"><i class="ph ph-check"></i></div>
+          <div class="color-dot" data-color="#ff4b6b" style="background:#ff4b6b;color:#ff4b6b"><i class="ph ph-check"></i></div>
+          <div class="color-dot" data-color="#f59e0b" style="background:#f59e0b;color:#f59e0b"><i class="ph ph-check"></i></div>
+          <div class="color-dot" data-color="#10b981" style="background:#10b981;color:#10b981"><i class="ph ph-check"></i></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div class="section-icon"><i class="ph ph-waveform"></i></div>
+          <div><h3>Efek &amp; Interaksi</h3><p>Kenyamanan visual dan umpan balik</p></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><h4>Animasi</h4><p>Transisi halus &amp; efek bergerak.</p></div>
+          <label class="switch"><input type="checkbox" id="toggleAnim" checked=""><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row" style="margin-top:8px">
+          <div class="toggle-info"><h4>Getaran (Haptic)</h4><p>Umpan balik getar saat menekan tombol.</p></div>
+          <label class="switch"><input type="checkbox" id="toggleHaptic" checked=""><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <div class="section-icon"><i class="ph ph-info"></i></div>
+          <div><h3>Tentang</h3><p>Informasi aplikasi</p></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px;">
+          <div class="header-icon" style="width:52px;height:52px;border-radius:16px;font-size:24px;margin:0;"><i class="ph-fill ph-crown-simple"></i></div>
+          <div>
+            <h3 style="font-size:16px">AM Pro <span style="color:var(--accent);font-size:13px">v1.0</span></h3>
+            <p style="font-size:12px;color:var(--text-muted)">Liquid Glass UI · Alight Motion Activator</p>
+          </div>
+        </div>
+      </div>
+      <p class="support-text" style="margin-top:20px; margin-bottom:40px;">AM Pro v1.0 · Liquid Glass UI</p>
+    </section>
+
+  </div>
+
+  <!-- NAV -->
+  <div class="bottom-nav-wrapper">
+    <nav class="bottom-nav">
+      <div class="nav-indicator" id="navIndicator"></div>
+      <a class="nav-item active" data-target="activate"><div class="icon-wrapper"><i class="ph-fill ph-crown-simple"></i></div><span>Aktivasi</span></a>
+      <a class="nav-item" data-target="history"><div class="icon-wrapper"><i class="ph ph-clock-counter-clockwise"></i></div><span>Riwayat</span></a>
+      <a class="nav-item" data-target="settings"><div class="icon-wrapper"><i class="ph ph-faders"></i></div><span>Pengaturan</span></a>
+    </nav>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="loadingModal">
+  <div class="modal-content">
+    <div class="modal-icon" id="modalIcon"><i class="ph ph-spinner-gap"></i></div>
+    <div class="modal-title" id="modalTitle">Memproses...</div>
+    <div class="modal-subtitle" id="modalSubtitle">Mohon tunggu sebentar.</div>
+    <div class="modal-progress-container"><div class="modal-progress-bar" id="modalProgressBar"></div></div>
+    <div class="modal-status" id="modalStatus">0%</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   KONFIGURASI FIREBASE (dari AM-3-JULI.js)
+   ============================================================ */
+const API_KEY = "AIzaSyDtG1AU22ErnQD60AzBAcaknySiz9_CEq0";
+const IDT = "https://www.googleapis.com/identitytoolkit/v3/relyingparty";
+const VERIFY_URL = "https://us-central1-alight-creative.cloudfunctions.net/verifyPurchase";
+const PURCHASE_TOKEN = "mmgaobamlahbbeccfplmbkbb.AO-J1OzqG0or_GJJIx-ms8GrTm-jaglCRfhQSRPUZKpl2YspYS-oN7_94uv8RC5vQbvd_Ios2pPDStZ2n7F0hLE3FiOU7HS3R6Fquulv5xLXFECSv4ctElw";
+const FIREBASE_INSTANCE_ID_TOKEN = "cSDnCyp3T-uwp07z3tL86T:APA91bFkmvvsHw5nnqa1SBFci-99DRsKClLiETdRrVcJjS5yBx1v_FbCb1d8WhBuea_zmwnYBktyTIzcRhN4b6uNOUur9wPc0gKXmJDoZic0LhNq5V2s0xI";
+
+const ANDROID_HEADERS = {
+  "content-type": "application/json",
+  "x-android-package": "com.alightcreative.motion",
+  "x-android-cert": "ECA6BF91B8715A6F810ED0BBFC65B6CD578F52A8",
+  "user-agent": "dalvik/2.1.0 (linux; u; android 15; 23127pn0cc build/bp1a.250505.005)"
+};
+
+const VERIFY_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "user-agent": "okhttp/3.12.1"
+};
+
+/* ============================================================
+   FIREBASE API CALLS
+   ============================================================ */
+async function postIdentityToolkit(path, payload, key = API_KEY) {
+  const res = await fetch(`${IDT}/${path}?key=${encodeURIComponent(key)}`, {
+    method: "POST",
+    headers: ANDROID_HEADERS,
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  return { response: res, data };
+}
+
+async function sendMagicLink(email) {
+  const normalized = email.trim().toLowerCase();
+  try {
+    const { response, data } = await postIdentityToolkit("getOobConfirmationCode", {
+      requestType: 6,
+      email: normalized,
+      androidInstallApp: true,
+      canHandleCodeInApp: true,
+      continueUrl: "https://alightcreative.com?ui_sid=0366624874&ui_sd=0",
+      iosBundleId: "com.alightcreative.motion",
+      androidPackageName: "com.alightcreative.motion",
+      androidMinimumVersion: "585",
+      clientType: "CLIENT_TYPE_ANDROID"
+    });
+    if (!response.ok) {
+      return { ok: false, httpStatus: response.status, error: data?.error?.message || "Auth request failed", upstream: data };
+    }
+    return { ok: true, email: normalized, upstream: data };
+  } catch (e) {
+    return { ok: false, error: e.message || "Network error" };
+  }
+}
+
+function extractCode(raw) {
+  if (!raw) return null;
+  let value = String(raw).replace(/&amp;/g, "&");
+  try { value = decodeURIComponent(value); } catch (_) {}
+  try {
+    const url = new URL(value);
+    let code = url.searchParams.get("oobCode");
+    if (!code) {
+      const nested = url.searchParams.get("link") || url.searchParams.get("q") || url.searchParams.get("url");
+      if (nested) { try { code = new URL(nested).searchParams.get("oobCode"); } catch (_) {} }
+    }
+    if (code) return code.replace(/[^a-zA-Z0-9_-]/g, "");
+  } catch (_) {}
+  const m = value.match(/[?&]oobCode=([a-zA-Z0-9_-]+)/i);
+  if (m) return m[1];
+  const trimmed = String(raw).trim();
+  return /^[a-zA-Z0-9_-]{10,}$/.test(trimmed) && !trimmed.includes("://") ? trimmed : null;
+}
+
+async function authUser(email, rawLink) {
+  const code = extractCode(rawLink);
+  if (!code) return { ok: false, why: "oobCode tidak ditemukan di magicLink." };
+
+  let linkKey = null;
+  const m = String(rawLink).replace(/&amp;/g, "&").match(/[?&]apiKey=([^&]+)/i);
+  if (m) { try { linkKey = decodeURIComponent(m[1]); } catch (_) { linkKey = m[1]; } }
+  const keys = linkKey && linkKey !== API_KEY ? [API_KEY, linkKey] : [API_KEY];
+
+  let lastError = "Magic-link verification failed.";
+  for (const key of keys) {
+    try {
+      const { response, data } = await postIdentityToolkit("emailLinkSignin", {
+        email: email.trim().toLowerCase(),
+        oobCode: code,
+        clientType: "CLIENT_TYPE_ANDROID"
+      }, key);
+      if (!response.ok) { lastError = data?.error?.message || JSON.stringify(data); continue; }
+
+      let user = null;
+      try {
+        const acc = await postIdentityToolkit("getAccountInfo", { idToken: data.idToken }, key);
+        user = acc.data?.users?.[0] || null;
+      } catch (_) {}
+
+      return {
+        ok: true,
+        email: email.trim().toLowerCase(),
+        idToken: data.idToken,
+        refreshToken: data.refreshToken,
+        uid: data.localId,
+        isNewUser: !!data.isNewUser,
+        user: user ? {
+          localId: user.localId,
+          email: user.email,
+          emailVerified: !!user.emailVerified,
+          displayName: user.displayName || null
+        } : null
+      };
+    } catch (e) { lastError = e.message || String(e); }
+  }
+  return { ok: false, why: lastError };
+}
+
+// FUNGSI GENERATE ORDER ID (Ubah XIYU jadi DENXZ)
+function generateOrderId() {
+  const rd = (n) => {
+    let r = "";
+    while (r.length < n) r += Math.floor(Math.random() * 10).toString();
+    return r.slice(0, n);
+  };
+  const gpa = `GPA.${rd(4)}-${rd(4)}-${rd(4)}-${rd(5)}`;
+  return `DENXZ-${gpa}`;
+}
+
+async function activatePro(idToken) {
+  const orderId = generateOrderId();
+  const payload = {
+    data: {
+      productId: "am.full.sub.annual.19q4",
+      token: PURCHASE_TOKEN,
+      skuType: "subs",
+      orderId
+    }
+  };
+  try {
+    const res = await fetch(VERIFY_URL, {
+      method: "POST",
+      headers: {
+        ...VERIFY_HEADERS,
+        authorization: `Bearer ${idToken}`,
+        "firebase-instance-id-token": FIREBASE_INSTANCE_ID_TOKEN
+      },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || (data?.result?.status !== "success" && !data?.result?.valid)) {
+      return { ok: false, order: orderId, httpStatus: res.status, why: JSON.stringify(data), result: data };
+    }
+    return { ok: true, order: orderId, result: data };
+  } catch (e) {
+    return { ok: false, order: orderId, why: e.message || String(e) };
+  }
+}
+
+/* ============================================================
+   UI STATE
+   ============================================================ */
+const html = document.documentElement;
+function vibrate(ms=10) {
+  if (navigator.vibrate && document.getElementById('toggleHaptic')?.checked) navigator.vibrate(ms);
+}
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function copyText(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => { vibrate(); toast('Tersalin!', 'success'); })
+      .catch(() => toast('Gagal menyalin', 'error'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    vibrate(); toast('Tersalin!', 'success');
+  }
+}
+function formatDate(iso) {
+  try { return new Date(iso).toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }); }
+  catch { return iso; }
+}
+
+/* SPLASH */
+window.addEventListener('load', () => {
+  let p = 1;
+  const pct = document.getElementById('splash-percent');
+  const bar = document.getElementById('splash-progress-bar');
+  const iv = setInterval(() => {
+    p++; pct.innerText = p + '%'; bar.style.width = p + '%';
+    if (p >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        const s = document.getElementById('splash-screen');
+        s.classList.add('hidden');
+        setTimeout(() => { s.remove(); updateAllIndicators(); }, 800);
+      }, 250);
+    }
+  }, 40);
+});
+
+/* NAV */
+const navItems = document.querySelectorAll('.nav-item');
+const tabPanes = document.querySelectorAll('.tab-pane');
+const navIndicator = document.getElementById('navIndicator');
+const themeIndicator = document.getElementById('themeIndicator');
+
+function moveIndicator(el, ind) {
+  if (!el || !ind) return;
+  ind.style.width = el.offsetWidth + 'px';
+  ind.style.transform = `translateX(${el.offsetLeft}px)`;
+}
+function updateAllIndicators() {
+  const a = document.querySelector('.nav-item.active');
+  if (a) moveIndicator(a, navIndicator);
+  const t = document.querySelector('#themeToggle button.active');
+  if (t) moveIndicator(t, themeIndicator);
+}
+window.addEventListener('resize', () => requestAnimationFrame(updateAllIndicators));
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    vibrate();
+    navItems.forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    moveIndicator(item, navIndicator);
+    navItems.forEach(n => {
+      const i = n.querySelector('i');
+      if (n.classList.contains('active')) i.classList.replace('ph','ph-fill');
+      else i.classList.replace('ph-fill','ph');
+    });
+    const target = item.dataset.target;
+    tabPanes.forEach(p => p.classList.toggle('active', p.id === target));
+    if (target === 'history') renderHistory();
+    if (target === 'settings') setTimeout(updateAllIndicators, 50);
+  });
+});
+
+/* THEME */
+const themeBtns = document.querySelectorAll('#themeToggle button');
+function applyTheme(theme) {
+  if (theme === 'system') {
+    const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+    html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  } else {
+    html.setAttribute('data-theme', theme);
+  }
+  themeBtns.forEach(b => {
+    b.classList.toggle('active', b.dataset.theme === theme);
+    if (b.dataset.theme === theme) moveIndicator(b, themeIndicator);
+  });
+  localStorage.setItem('am_theme', theme);
+}
+themeBtns.forEach(b => b.addEventListener('click', () => { vibrate(); applyTheme(b.dataset.theme); }));
+
+/* ACCENT */
+const colorDots = document.querySelectorAll('.color-dot');
+function applyAccent(color) {
+  html.style.setProperty('--accent', color);
+  html.style.setProperty('--accent-glow', hexToRgba(color, 0.4));
+  colorDots.forEach(d => d.classList.toggle('active', d.dataset.color === color));
+  localStorage.setItem('am_accent', color);
+}
+colorDots.forEach(d => d.addEventListener('click', () => { vibrate(); applyAccent(d.dataset.color); }));
+
+/* ANIM TOGGLE */
+const toggleAnim = document.getElementById('toggleAnim');
+toggleAnim?.addEventListener('change', () => {
+  const on = toggleAnim.checked;
+  document.querySelectorAll('.blob').forEach(b => b.style.animationPlayState = on ? 'running' : 'paused');
+  localStorage.setItem('am_anim', on ? '1' : '0');
+});
+
+/* ============================================================
+   FLOW UI
+   ============================================================ */
+const emailInput = document.getElementById('emailInput');
+const magicLinkInput = document.getElementById('magicLinkInput');
+const btnSendLink = document.getElementById('btnSendLink');
+const btnActivate = document.getElementById('btnActivate');
+const step2Card = document.getElementById('step2Card');
+const resultCard = document.getElementById('resultCard');
+const loadingModal = document.getElementById('loadingModal');
+const modalIcon = document.getElementById('modalIcon');
+const modalTitle = document.getElementById('modalTitle');
+const modalSubtitle = document.getElementById('modalSubtitle');
+const modalProgressBar = document.getElementById('modalProgressBar');
+const modalStatus = document.getElementById('modalStatus');
+
+let currentEmail = '';
+
+function showLoading(title, subtitle) {
+  modalIcon.innerHTML = '<i class="ph ph-spinner-gap"></i>';
+  modalIcon.style.background = 'var(--accent)';
+  modalTitle.innerText = title;
+  modalSubtitle.innerText = subtitle || 'Mohon tunggu...';
+  modalProgressBar.style.width = '0%';
+  modalProgressBar.style.background = 'var(--accent)';
+  modalStatus.innerText = '0%';
+  modalStatus.style.color = 'var(--accent)';
+  loadingModal.classList.add('active');
+}
+function setProgress(pct, statusText) {
+  modalProgressBar.style.width = pct + '%';
+  modalStatus.innerText = statusText || (pct + '%');
+}
+function showModalSuccess(title, subtitle, statusText) {
+  modalIcon.innerHTML = '<i class="ph ph-check"></i>';
+  modalIcon.style.background = 'var(--success)';
+  modalTitle.innerText = title;
+  modalSubtitle.innerText = subtitle;
+  modalProgressBar.style.width = '100%';
+  modalProgressBar.style.background = 'var(--success)';
+  modalStatus.innerText = statusText || 'Selesai';
+  modalStatus.style.color = 'var(--success)';
+  vibrate([30, 50, 30]);
+  setTimeout(() => loadingModal.classList.remove('active'), 2200);
+}
+function showModalError(title, subtitle) {
+  modalIcon.innerHTML = '<i class="ph ph-x"></i>';
+  modalIcon.style.background = '#ff4b6b';
+  modalTitle.innerText = title;
+  modalSubtitle.innerText = subtitle;
+  modalStatus.innerText = 'Gagal';
+  modalStatus.style.color = '#ff4b6b';
+  setTimeout(() => loadingModal.classList.remove('active'), 2800);
+}
+
+/* STEP 1 */
+btnSendLink.addEventListener('click', async () => {
+  vibrate(20);
+  const email = emailInput.value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Masukkan email yang valid', 'error');
+
+  currentEmail = email;
+  btnSendLink.classList.add('loading');
+  btnSendLink.innerHTML = '<i class="ph ph-spinner-gap ph-spin"></i> Mengirim...';
+  showLoading('Mengirim magic link...', 'Menghubungi server Alight Motion.');
+
+  let pct = 0;
+  const iv = setInterval(() => { pct = Math.min(pct + 7, 90); setProgress(pct); }, 120);
+
+  try {
+    const result = await sendMagicLink(email);
+    clearInterval(iv);
+    setProgress(100, 'Terkirim');
+
+    if (result.ok) {
+      showModalSuccess('Magic link terkirim!', 'Cek inbox email kamu, lalu salin link dari Alight Motion.', 'Selesai');
+      step2Card.style.display = 'block';
+      setTimeout(() => {
+        step2Card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        magicLinkInput.focus();
+      }, 400);
+    } else {
+      showModalError('Gagal mengirim', result.error || 'Server menolak permintaan.');
+      toast(result.error || 'Gagal mengirim magic link', 'error');
+    }
+  } catch (e) {
+    clearInterval(iv);
+    showModalError('Koneksi gagal', e.message + '\n(Kemungkinan CORS diblokir browser.)');
+    toast('Koneksi ke Firebase gagal: ' + e.message, 'error');
+  } finally {
+    btnSendLink.classList.remove('loading');
+    btnSendLink.innerHTML = '<i class="ph-fill ph-paper-plane-tilt"></i> Kirim Magic Link';
+  }
+});
+
+/* STEP 2 */
+btnActivate.addEventListener('click', async () => {
+  vibrate(20);
+  const magicLink = magicLinkInput.value.trim();
+  if (!magicLink) return toast('Tempel magic link dari email dulu', 'error');
+  if (!currentEmail) return toast('Email hilang, kirim ulang magic link', 'error');
+
+  btnActivate.classList.add('loading');
+  btnActivate.innerHTML = '<i class="ph ph-spinner-gap ph-spin"></i> Memproses...';
+  showLoading('Memverifikasi & mengaktifkan...', 'Menghubungi server Alight Motion.');
+
+  let pct = 0;
+  const iv = setInterval(() => { pct = Math.min(pct + 4, 88); setProgress(pct); }, 200);
+
+  try {
+    const auth = await authUser(currentEmail, magicLink);
+    if (!auth.ok) {
+      clearInterval(iv);
+      showModalError('Verifikasi gagal', auth.why || 'Magic link tidak valid.');
+      toast(auth.why || 'Verifikasi gagal', 'error');
+      return;
+    }
+
+    setProgress(60, 'Aktivasi Pro...');
+    // Memanggil fungsi aktivasi tanpa parameter order ID kustom
+    const premium = await activatePro(auth.idToken);
+    clearInterval(iv);
+    setProgress(100, 'Selesai');
+
+    const now = new Date();
+    const expiry = premium?.result?.result?.expiryTimeMillis;
+    const validUntil = expiry ? new Date(Number(expiry)) : (() => {
+      const d = new Date(now); d.setFullYear(d.getFullYear() + 1); return d;
+    })();
+
+    const account = {
+      uid: auth.uid || null,
+      email: auth.user?.email || auth.email || currentEmail,
+      status: premium.ok ? 'ACTIVE' : 'INACTIVE',
+      membershipStatus: premium.ok ? 'PREMIUM_ACTIVE' : 'LOGIN_ONLY',
+      planName: 'Alight Motion Pro / Member',
+      subscriptionType: 'Yearly VIP License',
+      orderId: premium.order,
+      activatedAt: now.toISOString(),
+      validUntil: validUntil.toISOString(),
+      isNewUser: auth.isNewUser,
+      profile: auth.user || null
+    };
+
+    if (premium.ok) {
+      showModalSuccess('Pro Aktif!', 'Akun Alight Motion kamu sudah menjadi Pro.', 'Selesai');
+      renderResult({ account, orderId: premium.order, premiumDetails: premium.result });
+      saveHistory({ account, orderId: premium.order });
+      vibrate([40, 80, 40]);
+    } else {
+      showModalError('Aktivasi gagal', (premium.why || 'Verifikasi ditolak server.').slice(0, 140));
+      toast('Aktivasi Pro gagal — cek konsol', 'error');
+      console.error('Activate error:', premium);
+      renderResult({ account, orderId: premium.order }, true);
+    }
+  } catch (e) {
+    clearInterval(iv);
+    showModalError('Koneksi gagal', e.message);
+    toast('Koneksi ke server gagal: ' + e.message, 'error');
+    console.error('Activate exception:', e);
+  } finally {
+    btnActivate.classList.remove('loading');
+    btnActivate.innerHTML = '<i class="ph-fill ph-lightning"></i> Verifikasi & Aktifkan Pro';
+  }
+});
+
+/* RENDER RESULT */
+function renderResult(data, isError = false) {
+  resultCard.classList.add('active');
+  const acc = data.account || data;
+  const icon = document.getElementById('resultIcon');
+  const title = document.getElementById('resultTitle');
+  const subtitle = document.getElementById('resultSubtitle');
+  const details = document.getElementById('resultDetails');
+  const actions = document.getElementById('resultActions');
+
+  if (isError) {
+    icon.className = 'result-icon error';
+    icon.innerHTML = '<i class="ph ph-warning"></i>';
+    title.innerText = 'Aktivasi Gagal';
+    subtitle.innerText = 'Coba lagi atau hubungi admin.';
+  } else {
+    icon.className = 'result-icon';
+    icon.innerHTML = '<i class="ph ph-check"></i>';
+    title.innerText = 'Alight Motion Pro Aktif!';
+    subtitle.innerText = 'Akun kamu sudah terdaftar sebagai member Pro.';
+  }
+
+  const orderId = acc.orderId || data.orderId || '—';
+  const email = acc.email || currentEmail;
+  const status = acc.status || 'ACTIVE';
+  const validUntil = acc.validUntil ? formatDate(acc.validUntil) : '—';
+
+  details.innerHTML = `
+    <div class="info-row">
+      <span class="label">Email</span>
+      <span class="value">${email}</span>
+    </div>
+    <div class="info-row">
+      <span class="label">Status</span>
+      <span class="value"><span class="status-badge"><i class="ph-fill ph-check-circle"></i>${status}</span></span>
+    </div>
+    <div class="info-row">
+      <span class="label">Order ID</span>
+      <span class="value">
+        <span style="font-family:monospace;font-size:11px;">${orderId}</span>
+        <button class="copy-btn" data-copy="${orderId}"><i class="ph ph-copy"></i></button>
+      </span>
+    </div>
+    <div class="info-row">
+      <span class="label">Berlaku s/d</span>
+      <span class="value">${validUntil}</span>
+    </div>
+  `;
+
+  actions.innerHTML = `
+    <button class="btn btn-primary" id="btnCopyOrder"><i class="ph ph-copy"></i> Copy Order ID</button>
+    <button class="btn btn-secondary" id="btnResetFlow"><i class="ph ph-arrow-counter-clockwise"></i> Reset</button>
+  `;
+
+  details.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => copyText(btn.dataset.copy));
+  document.getElementById('btnCopyOrder').onclick = () => copyText(orderId);
+  document.getElementById('btnResetFlow').onclick = () => resetFlow();
+
+  setTimeout(() => resultCard.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+}
+
+function resetFlow() {
+  vibrate();
+  resultCard.classList.remove('active');
+  step2Card.style.display = 'none';
+  magicLinkInput.value = '';
+  emailInput.value = '';
+  currentEmail = '';
+  emailInput.focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* HISTORY */
+const historyContainer = document.getElementById('historyContainer');
+const historyHeader = document.getElementById('historyHeader');
+const historyCountText = document.getElementById('historyCount');
+const btnClearAll = document.getElementById('btnClearAll');
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('am_history') || '[]'); }
+  catch { return []; }
+}
+function saveHistory(data) {
+  const acc = data.account || data;
+  const list = getHistory();
+  const item = {
+    id: Date.now(),
+    email: acc.email || currentEmail,
+    orderId: acc.orderId || data.orderId || '—',
+    validUntil: acc.validUntil || null,
+    date: new Date().toISOString()
+  };
+  const filtered = list.filter(x => !(x.email === item.email && x.orderId === item.orderId));
+  filtered.unshift(item);
+  localStorage.setItem('am_history', JSON.stringify(filtered.slice(0, 50)));
+}
+function renderHistory() {
+  const list = getHistory();
+  historyHeader.style.display = list.length ? 'flex' : 'none';
+  historyCountText.innerText = list.length;
+
+  if (!list.length) {
+    historyContainer.innerHTML = `
+      <div class="card empty-state">
+        <div class="empty-icon"><i class="ph ph-clock-counter-clockwise"></i></div>
+        <h3>Belum ada riwayat</h3>
+        <p>Aktivasi Pro yang berhasil akan muncul di sini.</p>
+      </div>`;
+    return;
+  }
+
+  historyContainer.innerHTML = list.map(item => `
+    <div class="history-card" id="hc-${item.id}">
+      <div class="hc-icon"><i class="ph-fill ph-crown"></i></div>
+      <div class="hc-info">
+        <div class="hc-title">${item.email}</div>
+        <div class="hc-meta"><i class="ph ph-calendar"></i>${formatDate(item.date)}</div>
+        <div class="hc-order">${item.orderId}</div>
+      </div>
+      <button class="hc-btn-icon" onclick="deleteHistory(${item.id})" title="Hapus">
+        <i class="ph ph-trash"></i>
+      </button>
+    </div>
+  `).join('');
+}
+window.deleteHistory = (id) => {
+  vibrate();
+  const el = document.getElementById('hc-' + id);
+  if (el) el.classList.add('removing');
+  setTimeout(() => {
+    const list = getHistory().filter(x => x.id !== id);
+    localStorage.setItem('am_history', JSON.stringify(list));
+    renderHistory();
+  }, 280);
+};
+btnClearAll.addEventListener('click', () => {
+  vibrate(20);
+  document.querySelectorAll('.history-card').forEach(c => c.classList.add('removing'));
+  setTimeout(() => {
+    localStorage.removeItem('am_history');
+    renderHistory();
+  }, 280);
+});
+
+/* INIT */
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('am_theme') || 'system';
+  applyTheme(savedTheme);
+  const savedAccent = localStorage.getItem('am_accent');
+  if (savedAccent) applyAccent(savedAccent);
+  const savedAnim = localStorage.getItem('am_anim');
+  if (savedAnim === '0') {
+    toggleAnim.checked = false;
+    document.querySelectorAll('.blob').forEach(b => b.style.animationPlayState = 'paused');
+  }
+  renderHistory();
+  const activeItem = document.querySelector('.nav-item.active');
+  if (activeItem) activeItem.querySelector('i').classList.replace('ph', 'ph-fill');
+  setTimeout(() => requestAnimationFrame(updateAllIndicators), 200);
+});
+</script>
+
+
+</body></html>
