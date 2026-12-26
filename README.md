@@ -4,6 +4,8 @@ Portal independen buatan **Azkiw Prem** dengan tampilan biru responsif, tautan m
 
 Antarmuka menyediakan layar pemuatan, navigasi bawah pada ponsel, pilihan warna aksen, pengaturan animasi dan getaran, serta halaman Tentang. Riwayat dapat dihapus per aktivitas atau sekaligus. Referensi yang dapat disalin dan masa berlaku menunjukkan sesi portal Azkiw Prem.
 
+Panduan Pulihkan akses Pro membuka petunjuk resmi Alight Motion untuk memulihkan langganan yang sudah dibeli. Portal tidak mengirim token pembelian ke layanan Alight Motion atau mengubah status langganan.
+
 ## Menjalankan secara lokal
 
 Gunakan Node.js 20.19+ atau 22.12+.

@@ -60,6 +60,7 @@ function portalCard() {
     <p class="muted">Kamu masuk sebagai <strong class="break">${esc(state.email)}</strong>.</p>
     ${sessionDetails()}
     <a class="primary" href="https://alightmotion.com/" target="_blank" rel="noopener noreferrer">Buka Alight Motion ${icon('external')}</a>
+    <button class="secondary full" data-action="restore">${icon('history')} Pulihkan akses Pro</button>
     <button class="secondary full" data-action="logout">${icon('logout')} Keluar dari portal</button></div>`;
   if (state.sent) return `<div class="form-card enter"><div class="card-heading"><span class="tile">${icon('mail')}</span><div><div class="overline">LANGKAH 02</div><h2>Periksa email</h2></div></div>
     <p class="muted">Tautan masuk telah diminta untuk <strong class="break">${esc(state.sent)}</strong>. Buka email dan pilih tautan untuk masuk ke portal.</p>
@@ -77,7 +78,7 @@ function illustration() {
 }
 function portal() {
   return `<div class="portal-layout"><div class="left-column">${hero()}${portalCard()}</div><div class="right-column">${illustration()}
-    <div class="guide"><div class="guide-icon">${icon('link')}</div><div><h3>Akses Alight Motion</h3><p>Kelola langganan melalui situs atau aplikasi resmi.</p></div><a class="guide-link" href="https://alightmotion.com/" target="_blank" rel="noopener noreferrer" aria-label="Buka situs Alight Motion">${icon('external')}</a></div></div></div>`;
+    <div class="guide"><div class="guide-icon">${icon('link')}</div><div><h3>Pulihkan akses Pro</h3><p>Langkah pemulihan untuk langganan yang sudah dibeli.</p></div><button class="guide-link" data-action="restore" aria-label="Panduan pemulihan akses Pro">${icon('arrow')}</button></div></div></div>`;
 }
 function historyView() {
   const items = state.history.map((item, index) => `<div class="history-item"><span class="tile">${icon(item.type === 'Masuk' ? 'check' : 'mail')}</span><div class="history-info"><strong>${esc(item.type)}</strong><p class="break">${esc(item.email)}</p>
@@ -136,6 +137,7 @@ root.addEventListener('click', async event => {
   if (theme) { state.settings.theme = theme.dataset.themeChoice; write('azkiw-settings', state.settings); render(); return; }
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
+  if (action === 'restore') { showRestoreGuide(); return; }
   if (action === 'reset') { state.sent = ''; state.demoLink = ''; state.notice = ''; }
   if (action === 'dismiss') state.notice = '';
   if (action === 'clear') { if (!confirm('Hapus semua riwayat di perangkat ini?')) return; state.history = []; write('azkiw-history', []); }
@@ -167,6 +169,27 @@ function showProgress(title) {
   dialog.id = 'progress-dialog';
   dialog.innerHTML = `<div class="progress-icon">${icon('mail')}</div><h2>${esc(title)}</h2><p>Mohon tunggu sebentar.</p><progress aria-label="Sedang memproses"></progress>`;
   dialog.addEventListener('cancel', event => event.preventDefault());
+  document.body.append(dialog); dialog.showModal();
+}
+function showRestoreGuide() {
+  if (document.querySelector('#restore-guide')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'restore-guide';
+  dialog.setAttribute('aria-labelledby', 'restore-title');
+  dialog.innerHTML = `<div class="progress-icon">${icon('history')}</div>
+    <h2 id="restore-title">Pulihkan akses Pro</h2>
+    <p>Gunakan akun Alight Motion yang dipakai saat membeli langganan.</p>
+    <ol>
+      <li>Pastikan langganan aktif di Google Play atau Pengaturan Apple ID, sesuai tempat pembelian.</li>
+      <li>Buka Alight Motion, lalu masuk ke <strong>My Account</strong> melalui ikon profil.</li>
+      <li>Masuk dengan metode dan akun Alight Motion yang sama seperti saat membeli.</li>
+      <li>Di iOS, buka menu tiga titik di My Account lalu pilih <strong>Refresh</strong>.</li>
+    </ol>
+    <p>Jika Pro masih belum muncul, hubungi dukungan resmi dengan bukti pembelian. Portal ini tidak dapat memverifikasi atau mengaktifkan langganan Alight Motion.</p>
+    <a class="primary" href="https://support.alightmotion.com/hc/en-us/articles/16175881941393-I-can-t-use-the-Pro-features-even-though-I-m-already-subscribed-What-should-I-do" target="_blank" rel="noopener noreferrer">Buka panduan resmi ${icon('external')}</a>
+    <button class="secondary" type="button">Tutup</button>`;
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog); dialog.showModal();
 }
 function hideProgress() { document.querySelector('#progress-dialog')?.remove(); }
